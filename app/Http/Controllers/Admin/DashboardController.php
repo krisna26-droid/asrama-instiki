@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Kamar;
 use App\Models\Reservasi;
 use App\Models\PenempatanPenghuni;
+use App\Services\LeaseReminderService;
 use App\Services\RoomOccupancyService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(RoomOccupancyService $occupancy)
+    public function index(RoomOccupancyService $occupancy, LeaseReminderService $leaseReminder)
     {
         $rooms = Kamar::query()->where('is_active', true)->whereHas('cabangAsrama', fn ($branch) => $branch->where('is_active', true))->withCount(['penempatans as penghuni_aktif_count' => fn ($query) => $query->where('status', 'active')->whereNotNull('check_in_at')->whereNull('check_out_at')->whereDate('tanggal_mulai', '<=', now()->toDateString())->whereDate('tanggal_akhir', '>', now()->toDateString())])->get();
         $totalKamar = $rooms->count();
@@ -22,6 +23,7 @@ class DashboardController extends Controller
         $branchCapacitySummaries = $occupancy->capacitySummaryByBranch();
         $pendingReservasi = Reservasi::where('status', 'pending')->count();
         $latestReservasi = Reservasi::with(['user', 'kamar.cabangAsrama', 'cabangAsrama', 'penempatans.kamar.cabangAsrama', 'penempatans.cabangAsrama'])->latest()->limit(5)->get();
+        $masaSewa = $leaseReminder->adminSummary(6);
 
         return view('admin.dashboard', compact(
             'totalKamar',
@@ -30,7 +32,7 @@ class DashboardController extends Controller
             'kamarPerbaikan',
             'pendingReservasi',
             'latestReservasi'
-            , 'capacitySummary', 'branchCapacitySummaries'
+            , 'capacitySummary', 'branchCapacitySummaries', 'masaSewa'
         ));
     }
 }

@@ -21,6 +21,47 @@
             .contact-icon { transition: background-color .2s ease, color .2s ease; }
             .lift:hover .contact-icon { background: #ed1c24; color: #fff; }
 
+            /* Ringkasan ketersediaan di hero */
+            .hero-stats { max-width: 46rem; margin: 2.75rem auto 0; border: 1px solid rgba(255, 255, 255, .14); border-radius: .75rem; background: rgba(2, 6, 23, .55); text-align: left; }
+            .hero-stats-grid { display: grid; grid-template-columns: 1fr; margin: 0; }
+            .hero-stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; padding: 1rem 1.25rem; }
+            .hero-stat + .hero-stat { border-top: 1px solid rgba(255, 255, 255, .1); }
+            .hero-stat dt { grid-column: 1; grid-row: 1; font-size: .6875rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #cbd5e1; }
+            .hero-stat-note { grid-column: 1; grid-row: 2; margin: .25rem 0 0; font-size: .75rem; color: #94a3b8; }
+            .hero-stat-value { grid-column: 2; grid-row: 1 / span 2; margin: 0; font-size: 1.75rem; font-weight: 800; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+            .hero-stat-value.is-price { font-size: 1.5rem; }
+            .hero-stat-unit { margin-right: .25rem; font-size: .8125rem; font-weight: 600; color: #cbd5e1; }
+            .hero-stat.is-primary dt::before { content: ""; display: block; width: 1.5rem; height: 2px; margin-bottom: .5rem; background: #ed1c24; }
+            .hero-stats-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1.25rem; border-top: 1px solid rgba(255, 255, 255, .1); font-size: .75rem; color: #cbd5e1; }
+            .hero-pill { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; }
+            .hero-pill-dot { width: .5rem; height: .5rem; border-radius: 9999px; background: #94a3b8; }
+            .hero-pill.is-open .hero-pill-dot { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .18); }
+            .hero-pill.is-full .hero-pill-dot { background: #ed1c24; box-shadow: 0 0 0 3px rgba(237, 28, 36, .2); }
+            .hero-stats-link { font-weight: 600; color: #fff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 3px; transition: text-decoration-color .2s ease; }
+            .hero-stats-link:hover { text-decoration-color: #ed1c24; }
+            @media (min-width: 640px) {
+                .hero-stats-grid.cols-2, .hero-stats-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .hero-stats-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+                .hero-stat { display: block; padding: 1.5rem 1.5rem 1.375rem; }
+                .hero-stat + .hero-stat { border-top: 0; }
+                .cols-2 .hero-stat:nth-child(even), .cols-4 .hero-stat:nth-child(even), .cols-3 .hero-stat + .hero-stat { border-left: 1px solid rgba(255, 255, 255, .1); }
+                .cols-4 .hero-stat:nth-child(n + 3) { border-top: 1px solid rgba(255, 255, 255, .1); }
+                .hero-stat-value, .hero-stat-value.is-price { margin-top: .875rem; font-size: 2.5rem; }
+                .hero-stat-unit { font-size: 1rem; }
+                /* Semua kolom diberi garis aksen agar label dan angka sejajar; hanya kolom utama berwarna merah */
+                .hero-stat dt::before { content: ""; display: block; width: 1.5rem; height: 2px; margin-bottom: .5rem; background: rgba(255, 255, 255, .18); }
+                .hero-stat.is-primary dt::before { background: #ed1c24; }
+                .hero-stat-note { margin-top: .5rem; }
+                .hero-stats-foot { padding: .875rem 1.5rem; }
+            }
+            @media (min-width: 1024px) {
+                .hero-stats.has-4 { max-width: 62rem; }
+                .hero-stats-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+                .cols-4 .hero-stat:nth-child(n + 3) { border-top: 0; }
+                .cols-4 .hero-stat + .hero-stat { border-left: 1px solid rgba(255, 255, 255, .1); }
+                .cols-4 .hero-stat-value { font-size: 2.25rem; }
+            }
+
             @media (prefers-reduced-motion: reduce) {
                 .gal-tile img, .gal-cap, .gal-pill, .lift, .contact-icon { transition: none; }
                 .gal-tile:hover img, .lift:hover { transform: none; }
@@ -100,24 +141,64 @@
                     @endauth
                 </div>
 
-            </div>
-            {{-- Info ketersediaan (pojok kanan bawah hero) --}}
-            <div class="absolute z-20" style="right: 1.5rem; bottom: 1.5rem;">
-                <div class="flex text-white rounded" style="background: rgba(2, 6, 23, 0.7); border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(4px);">
-                    <div class="px-4 py-2.5 text-right">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-300">Kamar Tersedia</p>
-                        <p class="text-lg font-bold leading-tight sm:text-xl">{{ $schemaReady ? number_format($kapasitasTersedia) : '—' }}</p>
-                    </div>
-                    <div class="px-4 py-2.5 text-right" style="border-left: 1px solid rgba(255, 255, 255, 0.2);">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-300">Penghuni</p>
-                        <p class="text-lg font-bold leading-tight sm:text-xl">{{ $schemaReady ? number_format($penghuniAktif) : '—' }}</p>
+                {{-- Ringkasan ketersediaan: dihitung RoomOccupancyService dari data kamar & penempatan --}}
+                @php
+                    $jumlahCabang = count($cabangSummaries);
+                    // Biaya sewa diambil dari harga_bulanan kamar aktif (sumber yang sama dengan tagihan penghuni).
+                    $tarifMin = $hargaBulananMin ?? null;
+                    $tarifBervariasi = $tarifMin !== null && ($hargaBulananMax ?? $tarifMin) > $tarifMin;
+                    $jumlahStat = 2 + ($tarifMin !== null ? 1 : 0) + ($jumlahCabang > 0 ? 1 : 0);
+                    $masihTersedia = $schemaReady && $kapasitasTersedia > 0;
+                @endphp
+                <div class="hero-stats has-{{ $jumlahStat }}" role="region" aria-label="Ketersediaan dan biaya asrama saat ini">
+                    <dl class="hero-stats-grid cols-{{ $jumlahStat }}">
+                        <div class="hero-stat is-primary">
+                            <dt>Tempat tersedia</dt>
+                            <dd class="hero-stat-value">{{ $schemaReady ? number_format($kapasitasTersedia, 0, ',', '.') : '—' }}</dd>
+                            <dd class="hero-stat-note">{{ $schemaReady ? 'dari ' . number_format($totalKapasitas, 0, ',', '.') . ' kapasitas tempat tidur' : 'Data sedang disiapkan' }}</dd>
+                        </div>
+                        @if($tarifMin !== null)
+                            <div class="hero-stat">
+                                <dt>Biaya sewa</dt>
+                                <dd class="hero-stat-value is-price"><span class="hero-stat-unit">{{ $tarifBervariasi ? 'mulai Rp' : 'Rp' }}</span>{{ number_format($tarifMin, 0, ',', '.') }}</dd>
+                                <dd class="hero-stat-note">per orang setiap bulan</dd>
+                            </div>
+                        @endif
+                        <div class="hero-stat">
+                            <dt>Penghuni aktif</dt>
+                            <dd class="hero-stat-value">{{ $schemaReady ? number_format($penghuniAktif, 0, ',', '.') : '—' }}</dd>
+                            <dd class="hero-stat-note">sudah check-in di asrama</dd>
+                        </div>
+                        @if($jumlahCabang > 0)
+                            <div class="hero-stat">
+                                <dt>Lokasi asrama</dt>
+                                <dd class="hero-stat-value">{{ number_format($jumlahCabang, 0, ',', '.') }}</dd>
+                                <dd class="hero-stat-note">cabang yang menerima penghuni</dd>
+                            </div>
+                        @endif
+                    </dl>
+                    <div class="hero-stats-foot">
+                        <span class="hero-pill {{ $schemaReady ? ($masihTersedia ? 'is-open' : 'is-full') : '' }}">
+                            <span class="hero-pill-dot" aria-hidden="true"></span>
+                            @if(! $schemaReady)
+                                Data ketersediaan belum tersedia
+                            @elseif($masihTersedia)
+                                Masih ada tempat kosong
+                            @else
+                                Kapasitas sedang penuh
+                            @endif
+                        </span>
+                        @if($jumlahCabang > 0)
+                            <a href="#cabang-asrama" class="hero-stats-link">Lihat per cabang</a>
+                        @endif
                     </div>
                 </div>
+
             </div>
         </section>
 
         @if(!empty($cabangSummaries))
-            <section class="bg-white py-12 sm:py-16" aria-labelledby="cabang-asrama-title">
+            <section id="cabang-asrama" class="scroll-mt-24 bg-white py-12 sm:py-16" aria-labelledby="cabang-asrama-title">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="mb-7">
                         <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#ed1c24]">Beberapa titik lokasi</p>
@@ -126,25 +207,37 @@
                     </div>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                         @foreach($cabangSummaries as $cabang)
-                            <article class="rounded-xl border border-slate-200 bg-slate-50 p-5 shadow-sm">
-                                <span class="font-mono text-xs text-slate-400">{{ $cabang['kode'] }}</span>
-                                <h3 class="mt-1 text-lg font-bold text-slate-900">{{ $cabang['nama'] }}</h3>
-                                <p class="mt-2 text-sm text-slate-600">{{ $cabang['alamat'] }}</p>
-                                <dl class="mt-4 grid grid-cols-3 gap-2 border-t border-slate-200 pt-4 text-center">
-                                    <div><dt class="text-[10px] text-slate-500">Kapasitas</dt><dd class="mt-1 font-bold text-slate-900">{{ number_format($cabang['totalKapasitas']) }}</dd></div>
-                                    <div><dt class="text-[10px] text-slate-500">Aktif</dt><dd class="mt-1 font-bold text-blue-800">{{ $cabang['schemaReady'] ? number_format($cabang['penghuniAktif']) : '—' }}</dd></div>
-                                    <div><dt class="text-[10px] text-slate-500">Tersedia</dt><dd class="mt-1 font-bold text-emerald-700">{{ $cabang['schemaReady'] ? number_format($cabang['kapasitasTersedia']) : '—' }}</dd></div>
-                                </dl>
-                                <div class="mt-4 flex items-center justify-between gap-3">
-                                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $cabang['schemaReady'] && $cabang['kapasitasTersedia'] > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">{{ $cabang['schemaReady'] ? $cabang['statusKetersediaan'] : 'Data diperbarui setelah verifikasi' }}</span>
-                                    @if($cabang['maps_url'])<a href="{{ $cabang['maps_url'] }}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-blue-700">Lihat peta ↗</a>@endif
-                                </div>
-                                @if($cabang['telepon'] || $cabang['whatsapp'])
-                                    <div class="mt-3 flex flex-wrap gap-3 text-xs">
-                                        @if($cabang['telepon'])<a class="font-medium text-slate-600" href="tel:{{ preg_replace('/[^0-9+]/', '', $cabang['telepon']) }}">Telepon {{ $cabang['telepon'] }}</a>@endif
-                                        @if($cabang['whatsapp'])<a class="font-medium text-emerald-700" href="https://wa.me/{{ preg_replace('/\D+/', '', $cabang['whatsapp']) }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>@endif
+                            <article class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-sm">
+                                <x-cabang-foto :src="$cabang['foto_url'] ?? null" :nama="$cabang['nama']" />
+                                <div class="flex flex-1 flex-col p-5">
+                                    <div class="flex-1">
+                                        <span class="font-mono text-xs text-slate-400">{{ $cabang['kode'] }}</span>
+                                        <h3 class="mt-1 text-lg font-bold text-slate-900">{{ $cabang['nama'] }}</h3>
+                                        <p class="mt-2 text-sm text-slate-600">{{ $cabang['alamat'] }}</p>
+                                        <x-tarif-bulanan :min="$cabang['hargaBulananMin'] ?? null" :max="$cabang['hargaBulananMax'] ?? null" class="mt-3" />
                                     </div>
-                                @endif
+                                    <dl class="mt-4 grid grid-cols-3 gap-2 border-t border-slate-200 pt-4 text-center">
+                                        <div><dt class="text-[10px] text-slate-500">Kapasitas</dt><dd class="mt-1 font-bold text-slate-900">{{ number_format($cabang['totalKapasitas'], 0, ',', '.') }}</dd></div>
+                                        <div><dt class="text-[10px] text-slate-500">Penghuni</dt><dd class="mt-1 font-bold text-blue-800">{{ $cabang['schemaReady'] ? number_format($cabang['penghuniAktif'], 0, ',', '.') : '—' }}</dd></div>
+                                        <div><dt class="text-[10px] text-slate-500">Tersedia</dt><dd class="mt-1 font-bold text-emerald-700">{{ $cabang['schemaReady'] ? number_format($cabang['kapasitasTersedia'], 0, ',', '.') : '—' }}</dd></div>
+                                    </dl>
+                                    <div class="mt-4 flex items-center justify-between gap-3">
+                                        <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $cabang['schemaReady'] && $cabang['kapasitasTersedia'] > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">{{ $cabang['schemaReady'] ? $cabang['statusKetersediaan'] : 'Data diperbarui setelah verifikasi' }}</span>
+                                        @if($cabang['maps_url'])<a href="{{ $cabang['maps_url'] }}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-blue-700">Lihat peta ↗</a>@endif
+                                    </div>
+                                    @if($cabang['telepon'] || $cabang['whatsapp'])
+                                        @php
+                                            $waCabang = preg_replace('/\D+/', '', (string) $cabang['whatsapp']);
+                                            if (str_starts_with($waCabang, '0')) {
+                                                $waCabang = '62' . substr($waCabang, 1);
+                                            }
+                                        @endphp
+                                        <div class="mt-3 flex flex-wrap gap-3 text-xs">
+                                            @if($cabang['telepon'])<a class="font-medium text-slate-600" href="tel:{{ preg_replace('/[^0-9+]/', '', $cabang['telepon']) }}">Telepon {{ $cabang['telepon'] }}</a>@endif
+                                            @if($waCabang)<a class="font-medium text-emerald-700" href="https://wa.me/{{ $waCabang }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>@endif
+                                        </div>
+                                    @endif
+                                </div>
                             </article>
                         @endforeach
                     </div>

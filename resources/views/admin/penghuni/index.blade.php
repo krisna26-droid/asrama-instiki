@@ -52,6 +52,7 @@
             <label class="{{ $filterLabel }}">Status</label>
             <select name="status" class="{{ $inputClass }}">
                 <option value="active" @selected($status === 'active')>Penghuni aktif</option>
+                <option value="ending" @selected($status === 'ending')>Hampir berakhir ({{ $ambangPengingat }} hari)</option>
                 <option value="scheduled" @selected($status === 'scheduled')>Penempatan mendatang</option>
                 <option value="history" @selected($status === 'history')>Histori</option>
             </select>
@@ -127,6 +128,9 @@
                                         <br>Check-out {{ $placement->check_out_at->format('d M Y H:i') }}
                                     @endif
                                 </span>
+                                @isset($statusMasaSewa[$placement->id])
+                                    <x-masa-sewa-badge :status="$statusMasaSewa[$placement->id]" class="mt-1.5" />
+                                @endisset
                             </td>
 
                             {{-- Status --}}

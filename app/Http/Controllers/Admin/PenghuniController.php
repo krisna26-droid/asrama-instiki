@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\PenempatanPenghuni;
 use App\Models\Kamar;
 use App\Models\CabangAsrama;
+use App\Services\LeaseReminderService;
 use App\Services\ReservationLifecycleService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class PenghuniController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, LeaseReminderService $leaseReminder)
     {
         $filters = $request->validate([
             'tanggal_dari' => ['nullable', 'date_format:Y-m-d'],
@@ -28,6 +29,7 @@ class PenghuniController extends Controller
         match ($status) {
             'scheduled' => $query->where('status', 'scheduled'),
             'history' => $query->whereIn('status', ['completed', 'cancelled', 'no_show']),
+            'ending' => $leaseReminder->scopeEndingSoon($query),
             default => $query->where('status', 'active')->whereNotNull('check_in_at')->whereNull('check_out_at'),
         };
 
@@ -51,9 +53,21 @@ class PenghuniController extends Controller
             $query->whereDate('tanggal_mulai', '<=', $filters['tanggal_sampai']);
         }
 
-        $penempatans = $query->orderByDesc('tanggal_mulai')->paginate(15)->withQueryString();
+        if ($status === 'ending') {
+            // Yang paling dekat (atau sudah lewat) tanggal akhirnya tampil paling atas.
+            $query->orderBy('tanggal_akhir')->orderBy('id');
+        } else {
+            $query->orderByDesc('tanggal_mulai');
+        }
+
+        $penempatans = $query->paginate(15)->withQueryString();
         $cabangs = CabangAsrama::query()->orderBy('nama')->get();
-        return view('admin.penghuni.index', compact('penempatans', 'status', 'cabangs'));
+        $statusMasaSewa = $penempatans->getCollection()
+            ->filter(fn (PenempatanPenghuni $placement) => $placement->status === 'active' && $placement->check_in_at && !$placement->check_out_at)
+            ->mapWithKeys(fn (PenempatanPenghuni $placement) => [$placement->id => $leaseReminder->describe($placement)]);
+        $ambangPengingat = $leaseReminder->thresholdDays();
+
+        return view('admin.penghuni.index', compact('penempatans', 'status', 'cabangs', 'statusMasaSewa', 'ambangPengingat'));
     }
 
     public function show(PenempatanPenghuni $placement)
