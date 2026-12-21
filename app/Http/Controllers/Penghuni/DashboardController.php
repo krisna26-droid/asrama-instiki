@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Pembayaran;
 use App\Models\Reservasi;
 use App\Models\PenempatanPenghuni;
+use App\Services\LeaseReminderService;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(LeaseReminderService $leaseReminder)
     {
         $user = auth()->user();
 
@@ -68,6 +69,9 @@ class DashboardController extends Controller
         // Cari nominal tertinggi untuk skala persentase tinggi batang grafik (bar height)
         $maxAmount = max(array_values($chartData)) ?: 1;
 
+        // 5. Pengingat masa sewa (dihitung langsung dari tanggal akhir penempatan)
+        $masaSewa = $leaseReminder->forResident((int) $user->id);
+
         return view('penghuni.dashboard', compact(
             'reservasi',
             'hasOpenReservation',
@@ -75,7 +79,8 @@ class DashboardController extends Controller
             'assignedPlacements',
             'pembayaranTerakhir', 
             'chartData', 
-            'maxAmount'
+            'maxAmount',
+            'masaSewa'
         ));
     }
 }

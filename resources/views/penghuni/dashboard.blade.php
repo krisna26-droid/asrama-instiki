@@ -31,6 +31,11 @@
         <p class="mt-1 text-xs text-slate-500 sm:text-sm">Kelola pengajuan, pantau status pembayaran, dan lihat informasi masa tinggal Anda.</p>
     </div>
 
+    {{-- Pengingat masa sewa: hanya muncul bila akan/sudah berakhir --}}
+    @if($masaSewa && $masaSewa['status']->perluPerhatian())
+        @include('penghuni._pengingat-masa-sewa')
+    @endif
+
     <!-- Kartu Ringkasan -->
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <!-- Status Reservasi -->
@@ -54,14 +59,23 @@
         <div class="flex items-start justify-between rounded-lg border border-slate-200 border-t-2 {{ $activePlacement ? 'border-t-emerald-500' : 'border-t-amber-500' }} bg-white p-5 shadow-sm">
             <div>
                 <p class="text-xs font-semibold text-slate-500">Masa Tinggal</p>
-                <h3 class="mt-1 text-xl font-bold text-slate-900">{{ $activePlacement ? 'Sedang aktif' : ($reservasi?->status === 'approved' ? 'Menunggu check-in' : 'Belum aktif') }}</h3>
+                @php
+                    // Penempatan yang sudah check-in tetapi melewati tanggal akhir bukan "menunggu check-in".
+                    $lewatTanggalAkhir = ! $activePlacement && $masaSewa && $masaSewa['status']->lewatTanggal;
+                @endphp
+                <h3 class="mt-1 text-xl font-bold text-slate-900">{{ $activePlacement ? 'Sedang aktif' : ($lewatTanggalAkhir ? 'Lewat tanggal akhir' : ($reservasi?->status === 'approved' ? 'Menunggu check-in' : 'Belum aktif')) }}</h3>
                 <span class="mt-2 block text-[11px] font-medium {{ $activePlacement ? 'text-emerald-600' : 'text-slate-400' }}">
                     @if($activePlacement)
                         {{ $activePlacement->tanggal_mulai->format('d M Y') }} – {{ $activePlacement->tanggal_akhir->format('d M Y') }}
+                    @elseif($lewatTanggalAkhir)
+                        {{ $masaSewa['placement']->tanggal_mulai->format('d M Y') }} – {{ $masaSewa['placement']->tanggal_akhir->format('d M Y') }}
                     @else
                         Data kamar ditampilkan kepada petugas asrama.
                     @endif
                 </span>
+                @if($activePlacement && $masaSewa && (int) $masaSewa['placement']->id === (int) $activePlacement->id)
+                    <x-masa-sewa-badge :status="$masaSewa['status']" class="mt-2" />
+                @endif
             </div>
             <div class="flex h-10 w-10 items-center justify-center rounded-lg {{ $activePlacement ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600' }}">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>

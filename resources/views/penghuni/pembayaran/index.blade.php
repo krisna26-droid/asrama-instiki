@@ -269,7 +269,7 @@
     </div>
 
     {{-- Perpanjangan masa tinggal: satu bulan tiap pengajuan, berbasis kapasitas kamar. --}}
-    <section class="space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section id="perpanjangan" class="scroll-mt-24 space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div>
             <h2 class="text-base font-bold text-slate-900">Perpanjangan masa tinggal</h2>
             <p class="mt-1 max-w-3xl text-sm leading-6 text-slate-600">Ajukan satu bulan tambahan sebelum tanggal akhir. Admin Asrama memeriksa kapasitas kamar; setelah disetujui, kamar ditahan untuk periode tambahan sambil menunggu pembayaran. Perpanjangan berlaku setelah Admin Keuangan memverifikasi pembayaran.</p>
@@ -281,7 +281,12 @@
                 $hasOpenExtension = $placementExtensions->contains(fn ($item) => in_array($item->status, ['pending', 'approved'], true));
             @endphp
             <div class="rounded-lg border border-blue-100 bg-blue-50/60 p-4 text-sm text-blue-950">
-                <p class="font-semibold">Kamar {{ $activePlacement->kamar?->nomor_kamar ?? '—' }} · {{ $activePlacement->cabangAsrama?->nama ?? 'Cabang belum tercatat' }} · Periode saat ini berakhir {{ $activePlacement->tanggal_akhir->format('d M Y') }}</p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <p class="font-semibold">Kamar {{ $activePlacement->kamar?->nomor_kamar ?? '—' }} · {{ $activePlacement->cabangAsrama?->nama ?? 'Cabang belum tercatat' }} · Periode saat ini berakhir {{ $activePlacement->tanggal_akhir->format('d M Y') }}</p>
+                    @if($statusMasaSewa)
+                        <x-masa-sewa-badge :status="$statusMasaSewa" />
+                    @endif
+                </div>
                 <p class="mt-1 text-xs leading-5 text-blue-800">Tanggal akhir tidak termasuk dalam masa hunian. Unggah bukti sebelum tanggal tersebut. Jika belum ada pembayaran yang diverifikasi, masa tinggal berakhir dan kamar kembali tersedia.</p>
             </div>
 

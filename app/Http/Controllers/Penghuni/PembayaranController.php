@@ -8,6 +8,7 @@ use App\Models\PerpanjanganPenempatan;
 use App\Models\PenempatanPenghuni;
 use App\Models\Reservasi;
 use App\Services\ExtensionLifecycleService;
+use App\Services\LeaseReminderService;
 use App\Services\LifecycleLockService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ use Throwable;
 
 class PembayaranController extends Controller
 {
-    public function index()
+    public function index(LeaseReminderService $leaseReminder)
     {
         $userId = auth()->id();
         $reservasi = Reservasi::query()->with(['cabangAsrama', 'kamar.cabangAsrama', 'penempatans.kamar.cabangAsrama', 'penempatans.cabangAsrama'])->where('user_id', $userId)->where('status', 'approved')->whereNotNull('kamar_id')
@@ -37,7 +38,9 @@ class PembayaranController extends Controller
         $extensions = PerpanjanganPenempatan::query()->with(['penempatan.kamar.cabangAsrama', 'penempatan.cabangAsrama', 'pembayarans'])
             ->where('user_id', $userId)->latest()->limit(10)->get();
 
-        return view('penghuni.pembayaran.index', compact('reservasi', 'pembayaranAktif', 'riwayatPembayaran', 'activePlacement', 'extensions'));
+        $statusMasaSewa = $activePlacement ? $leaseReminder->describe($activePlacement) : null;
+
+        return view('penghuni.pembayaran.index', compact('reservasi', 'pembayaranAktif', 'riwayatPembayaran', 'activePlacement', 'extensions', 'statusMasaSewa'));
     }
 
     public function store(Request $request, LifecycleLockService $locks)

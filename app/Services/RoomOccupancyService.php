@@ -102,6 +102,7 @@ class RoomOccupancyService
                     'maps_url' => $branch->maps_url,
                     'telepon' => $branch->telepon,
                     'whatsapp' => $branch->whatsapp,
+                    'foto_url' => $branch->foto_url,
                 ] + $summary;
             })->all();
     }
@@ -123,20 +124,26 @@ class RoomOccupancyService
         if (Schema::hasColumn('kamars', 'is_active')) {
             $roomQuery->where('is_active', true);
         }
-        $rooms = $roomQuery->get(['id', 'kapasitas']);
+        $rooms = $roomQuery->get(['id', 'kapasitas', 'harga_bulanan']);
         $capacity = (int) $rooms->sum('kapasitas');
         $roomIds = $rooms->modelKeys();
+        // Tarif per penghuni per bulan; sumber yang sama dengan perhitungan tagihan reservasi & perpanjangan.
+        $rates = $rooms->pluck('harga_bulanan')->map(fn ($rate) => (int) $rate)->filter(fn (int $rate) => $rate > 0);
+        $rateSummary = [
+            'hargaBulananMin' => $rates->isNotEmpty() ? $rates->min() : null,
+            'hargaBulananMax' => $rates->isNotEmpty() ? $rates->max() : null,
+        ];
 
         $placementColumns = ['kamar_id', 'status', 'tanggal_mulai', 'tanggal_akhir', 'check_in_at', 'check_out_at', 'user_id'];
         if (!Schema::hasTable('penempatan_penghunis')) {
-            return $this->unavailableSummary($capacity);
+            return $rateSummary + $this->unavailableSummary($capacity);
         }
         if ($branchId !== null && !Schema::hasColumn('penempatan_penghunis', 'cabang_asrama_id')) {
-            return $this->unavailableSummary($capacity);
+            return $rateSummary + $this->unavailableSummary($capacity);
         }
         foreach ($placementColumns as $column) {
             if (!Schema::hasColumn('penempatan_penghunis', $column)) {
-                return $this->unavailableSummary($capacity);
+                return $rateSummary + $this->unavailableSummary($capacity);
             }
         }
 
@@ -201,7 +208,7 @@ class RoomOccupancyService
             'kapasitasTersedia' => $available,
             'persentase' => $capacity > 0 ? round(($occupied / $capacity) * 100) : 0,
             'statusKetersediaan' => $available > 0 ? 'Tersedia' : 'Penuh',
-        ];
+        ] + $rateSummary;
     }
 
     private function unavailableSummary(int $capacity = 0): array
@@ -214,6 +221,8 @@ class RoomOccupancyService
             'kapasitasTersedia' => null,
             'persentase' => null,
             'statusKetersediaan' => 'Data kapasitas belum tersedia',
+            'hargaBulananMin' => null,
+            'hargaBulananMax' => null,
         ];
     }
 

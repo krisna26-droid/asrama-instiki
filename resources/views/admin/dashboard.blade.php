@@ -146,8 +146,62 @@
             @endif
         </div>
 
-        <!-- Kolom Kanan: Status Kamar & Log Aktivitas -->
+        <!-- Kolom Kanan: Pengingat Masa Sewa & Status Kamar -->
         <div class="space-y-6">
+
+            <!-- Pengingat masa sewa (menggantikan kartu aktivitas statis) -->
+            @php
+                $labelPerpanjangan = [
+                    \App\Services\LeaseReminderService::PERPANJANGAN_MENUNGGU_PERSETUJUAN => 'Pengajuan perpanjangan menunggu persetujuan',
+                    \App\Services\LeaseReminderService::PERPANJANGAN_MENUNGGU_PEMBAYARAN => 'Perpanjangan disetujui · menunggu pembayaran',
+                    \App\Services\LeaseReminderService::PERPANJANGAN_MENUNGGU_VERIFIKASI => 'Pembayaran perpanjangan menunggu verifikasi keuangan',
+                ];
+            @endphp
+            <section class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="pengingat-masa-sewa-title">
+                <div class="mb-4 flex items-start justify-between gap-3">
+                    <div>
+                        <h2 id="pengingat-masa-sewa-title" class="text-base font-bold text-slate-900">Masa Sewa Segera Berakhir</h2>
+                        <p class="mt-0.5 text-xs text-slate-500">Penghuni aktif dengan tanggal akhir dalam {{ $masaSewa['ambangHari'] }} hari ke depan.</p>
+                    </div>
+                    <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium {{ $masaSewa['total'] > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600' }}">{{ $masaSewa['total'] }}</span>
+                </div>
+
+                @if($masaSewa['lewatTanggal'] > 0)
+                    <p class="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{{ $masaSewa['lewatTanggal'] }} penghuni sudah melewati tanggal akhir tetapi masih tercatat aktif.</p>
+                @endif
+
+                @if($masaSewa['items']->isNotEmpty())
+                    <ul class="divide-y divide-slate-100">
+                        @foreach($masaSewa['items'] as $item)
+                            @php
+                                $placement = $item['placement'];
+                                $infoPerpanjangan = $labelPerpanjangan[$item['perpanjangan']] ?? null;
+                                if (! $infoPerpanjangan) {
+                                    $infoPerpanjangan = $item['status']->lewatTanggal
+                                        ? 'Belum diselesaikan sistem. Catat check-out bila penghuni sudah keluar.'
+                                        : 'Belum ada pengajuan perpanjangan';
+                                }
+                            @endphp
+                            <li class="py-3">
+                                <div class="flex items-center justify-between gap-3">
+                                    <a href="{{ route('admin.penghuni.show', $placement) }}" class="min-w-0 truncate text-sm font-semibold text-slate-900 transition hover:text-[#ed1c24]">{{ $placement->user->nama ?? '—' }}</a>
+                                    <x-masa-sewa-badge :status="$item['status']" class="shrink-0" />
+                                </div>
+                                <p class="mt-1 text-xs text-slate-600">Kamar {{ $placement->kamar->nomor_kamar ?? '—' }} · {{ $placement->cabangAsrama?->nama ?? 'Cabang belum ditetapkan' }}</p>
+                                <p class="mt-0.5 text-[11px] text-slate-400">Tanggal akhir {{ $item['status']->tanggalAkhir->format('d M Y') }}</p>
+                                <p class="mt-1.5 text-[11px] font-medium {{ $item['perpanjangan'] ? 'text-blue-800' : 'text-slate-500' }}">{{ $infoPerpanjangan }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <div class="mt-3 border-t border-slate-100 pt-3 text-right">
+                        <a href="{{ route('admin.penghuni.index', ['status' => 'ending']) }}" class="text-xs font-semibold text-[#ed1c24] hover:text-red-700">
+                            {{ $masaSewa['total'] > $masaSewa['items']->count() ? 'Lihat semua ' . $masaSewa['total'] . ' penghuni →' : 'Buka daftar penghuni →' }}
+                        </a>
+                    </div>
+                @else
+                    <p class="py-6 text-center text-xs text-slate-500">Tidak ada masa sewa yang berakhir dalam {{ $masaSewa['ambangHari'] }} hari ke depan.</p>
+                @endif
+            </section>
 
             <!-- Distribution Card -->
             <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -170,20 +224,6 @@
                             <span class="mr-2 h-3 w-3 rounded-full bg-amber-500"></span> Dalam Perbaikan
                         </span>
                         <span class="font-bold text-slate-800">{{ $kamarPerbaikan }}</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Activity Feed -->
-            <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <h2 class="mb-4 text-base font-bold text-slate-900">Aktivitas Terkini</h2>
-                <div class="space-y-4 text-xs">
-                    <div class="flex items-start space-x-3">
-                        <div class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#ed1c24]"></div>
-                        <div>
-                            <p class="font-bold text-slate-800">Sistem Asrama Aktif</p>
-                            <p class="text-[11px] text-slate-500">Siap mengelola data kamar dan reservasi.</p>
-                        </div>
                     </div>
                 </div>
             </div>
